@@ -15,6 +15,9 @@ check_tests.md
 post_implementation_audit.md
 pre_auth_fixes.md
 
+# Brand system / design source files
+system/
+
 # JetBrains IDEs
 .idea/
 

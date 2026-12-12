@@ -7,6 +7,9 @@ import com.shelly.freelancetaxmanager.entity.User;
 import com.shelly.freelancetaxmanager.mapper.IncomeSourceMapper;
 import com.shelly.freelancetaxmanager.service.IncomeSourceService;
 import com.shelly.freelancetaxmanager.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Clients", description = "A client is who the user gets paid by (entity: IncomeSource). Its payment type decides how income records are validated.")
 @RestController
 @RequestMapping("/api/clients")
 public class IncomeSourceController {
@@ -27,6 +31,12 @@ public class IncomeSourceController {
         this.userService = userService;
     }
 
+    @Operation(summary = "Create a client",
+            description = """
+                    HOURLY: hourlyRate is required and must be positive.
+                    FIXED: hourlyRate is ignored and stored as null.""")
+    @ApiResponse(responseCode = "201", description = "Created")
+    @ApiResponse(responseCode = "400", description = "Validation failed, or HOURLY without a positive hourlyRate (\"Invalid input\")")
     @PostMapping
     public ResponseEntity<IncomeSourceResponseDto> createIncomeSource(
             @Valid @RequestBody IncomeSourceRequestDto incomeSourceRequestDto,
@@ -38,6 +48,10 @@ public class IncomeSourceController {
         return ResponseEntity.status(201).body(IncomeSourceMapper.toDto(result));
     }
 
+    @Operation(summary = "Update a client", description = "Replaces all fields. Existing income records are not re-validated.")
+    @ApiResponse(responseCode = "200", description = "Updated")
+    @ApiResponse(responseCode = "400", description = "Validation failed, or HOURLY without a positive hourlyRate")
+    @ApiResponse(responseCode = "404", description = "The client does not exist or belongs to another user")
     @PutMapping("/{id}")
     public ResponseEntity<IncomeSourceResponseDto> updateIncomeSource(
             @PathVariable Long id,
@@ -51,6 +65,10 @@ public class IncomeSourceController {
         return ResponseEntity.ok(IncomeSourceMapper.toDto(result));
     }
 
+    @Operation(summary = "Delete a client",
+            description = "Known issue: a client that still has income records cannot be deleted and returns 500 (no cascade, no 409 handler).")
+    @ApiResponse(responseCode = "204", description = "Deleted")
+    @ApiResponse(responseCode = "404", description = "The client does not exist or belongs to another user")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteIncomeSource(
             @PathVariable Long id,
@@ -61,6 +79,9 @@ public class IncomeSourceController {
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Get one client")
+    @ApiResponse(responseCode = "200", description = "The client")
+    @ApiResponse(responseCode = "404", description = "The client does not exist or belongs to another user")
     @GetMapping("/{id}")
     public ResponseEntity<IncomeSourceResponseDto> getIncomeSourceById(
             @PathVariable Long id,
@@ -71,6 +92,8 @@ public class IncomeSourceController {
         return ResponseEntity.ok(IncomeSourceMapper.toDto(result));
     }
 
+    @Operation(summary = "List the current user's clients")
+    @ApiResponse(responseCode = "200", description = "The clients (empty list if none)")
     @GetMapping
     public ResponseEntity<List<IncomeSourceResponseDto>> getIncomeSourcesByUser(
             @AuthenticationPrincipal OidcUser oidcUser
