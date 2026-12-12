@@ -1,5 +1,6 @@
 package com.shelly.freelancetaxmanager.controller;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import com.shelly.freelancetaxmanager.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.context.annotation.Profile;
@@ -20,6 +21,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
+// Hidden from Swagger: dev-only e2e helper, not part of the public API.
+@Hidden
 @Profile("dev")
 @RestController
 @RequestMapping("/api/test")
